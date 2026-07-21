@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: organic_platform
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://app:dev_password@postgres:5432/organic_platform
+      - SECRET_KEY=96be76e01235123d4e7890abcde8910f11121314151617181920212223242526
+      - ALGORITHM=HS256
+    depends_on:
+      - postgres
+    volumes:
+      - ./backend:/app
+      - static_data:/app/static
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  static_data:

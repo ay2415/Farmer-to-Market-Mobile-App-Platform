@@ -1,0 +1,10 @@
+path: .
+train: train/images
+val: valid/images
+test: test/images
+
+names:
+  0: Carrot
+  1: Onion
+  2: Potato
+  3: Tomato
